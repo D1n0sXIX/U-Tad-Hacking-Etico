@@ -1,0 +1,81 @@
+================================================================================
+WHATWEB - CHEATSHEET
+Autor: D1n0
+================================================================================
+
+--- QUE ES ---
+
+Fingerprinting de tecnologias web: CMS, frameworks, servidor, lenguaje,
+librerias JS, analytics, WAF... a partir de headers, cookies, HTML, favicon.
+Paso previo a decidir si toca wpscan, moodlescan, o busqueda de CVEs concreta.
+
+
+--- SINTAXIS BASE ---
+
+whatweb [URL]
+whatweb [DOMINIO]
+
+
+--- NIVELES DE AGRESIVIDAD (-a) ---
+
+-a 1                # (default) pasivo, 1 sola peticion
+-a 3                # agresivo, varias peticiones a rutas conocidas
+-a 4                # muy agresivo, fuerza bruta de plugins/paths (ruidoso)
+
+
+--- FLAGS PRINCIPALES ---
+
+-v                  # Verbose, muestra todo lo detectado con detalle
+-i [fichero]        # Lista de URLs desde fichero
+--log-json=[out]    # Guardar resultado en JSON
+--log-verbose=[out] # Guardar log detallado
+-U "[user-agent]"   # User-Agent personalizado
+-p [proxy]          # Proxy (ej: 127.0.0.1:8080 para Burp)
+-t [n]              # Threads (default 25, bajar si hay rate limit)
+--user-agent [ua]   # Alias de -U
+-q                   # Quiet (solo lo esencial)
+--color=never       # Sin color (util para grep/pipe)
+--list-plugins      # Listar todos los plugins de deteccion disponibles
+
+
+--- USO BASICO ---
+
+# Deteccion pasiva simple
+whatweb https://pepitopalotes.com
+
+# Verbose (ver plugins que han matcheado y por que)
+whatweb -v https://pepitopalotes.com
+
+# Nivel agresivo (mas fiable en version de CMS/plugins)
+whatweb -a 3 https://pepitopalotes.com
+
+# Multiples objetivos desde una lista de subdominios
+whatweb -i subdominios.txt --log-json=whatweb_out.json
+
+
+--- A TRAVES DE BURP ---
+
+whatweb -p 127.0.0.1:8080 https://pepitopalotes.com
+
+
+--- INTERPRETACION TIPICA DE RESULTADOS ---
+
+WordPress[6.4.2]           -> CMS + version -> candidato a wpscan
+Moodle                     -> candidato a moodlescan
+Apache[2.4.41]              -> version de servidor -> buscar CVEs
+PHP[7.4.3]                   -> version de lenguaje -> buscar CVEs
+X-Powered-By[...]            -> tecnologia backend expuesta en headers
+Cookies[PHPSESSID]           -> stack tecnologico (PHP)
+HTTPServer, Title, IP        -> metadatos generales
+
+
+--- FLUJO TIPICO EN AUDITORIA WEB ---
+
+1) whatweb [DOMINIO]                    -> identificar CMS/stack
+2) Si CMS = WordPress    -> wpscan
+   Si CMS = Moodle       -> moodlescan
+   Si CMS desconocido    -> nuclei -t technologies/ + busqueda manual de CVEs
+3) whatweb -a 3 para confirmar version exacta si -a 1 fue ambiguo
+4) Cruzar version detectada con searchsploit / CVE databases
+
+================================================================================

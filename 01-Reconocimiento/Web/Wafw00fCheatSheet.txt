@@ -1,0 +1,70 @@
+================================================================================
+WAFW00F - CHEATSHEET
+Autor: D1n0
+================================================================================
+
+--- QUE ES ---
+
+Identifica si una web esta detras de un WAF (Web Application Firewall)
+y de que fabricante es (Cloudflare, Akamai, Incapsula, ModSecurity...).
+
+Se usa ANTES de fuzzing/explotacion agresiva: si hay WAF, hay que ajustar
+rate, payloads y evasion. Paso previo tipico a ffuf/nuclei/wpscan.
+
+
+--- SINTAXIS BASE ---
+
+wafw00f [URL]
+wafw00f https://[DOMINIO]
+
+
+--- FLAGS PRINCIPALES ---
+
+-a                  # Buscar TODOS los WAFs que coincidan (no parar en el primero)
+-r                  # No seguir redirects (comprobar la URL tal cual)
+-t [URL]            # Probar contra un WAF concreto (test)
+-v                  # Verbose (-v, -vv, -vvv niveles crecientes)
+-o [fichero]        # Guardar resultado en fichero
+-f [formato]        # Formato de salida: text, json, csv
+-i [fichero]        # Lista de URLs desde fichero (input)
+-p [proxy]          # Usar proxy (ej: http://127.0.0.1:8080 para Burp)
+-H "Header: valor"  # Cabecera personalizada
+--proxlist [fichero]# Lista de proxies para rotar
+-l                  # Listar todos los WAFs que wafw00f puede detectar
+
+
+--- USO BASICO ---
+
+# Deteccion simple
+wafw00f https://pepitopalotes.com
+
+# Buscar todos los WAFs posibles (no solo el primero detectado)
+wafw00f -a https://pepitopalotes.com
+
+# Verbose para ver las pruebas que hace
+wafw00f -v https://pepitopalotes.com
+
+# Multiples objetivos desde lista
+wafw00f -i dominios.txt -o resultados_waf.txt -f json
+
+
+--- A TRAVES DE BURP (para ver las peticiones/respuestas) ---
+
+wafw00f -p http://127.0.0.1:8080 https://pepitopalotes.com
+
+
+--- INTERPRETACION DE RESULTADOS ---
+
+"is behind a WAF"        -> WAF identificado, fabricante indicado
+"No WAF detected"        -> no detectado (puede seguir habiendo uno generico)
+"generic detection"      -> hay proteccion pero no se identifico el fabricante
+
+
+--- FLUJO TIPICO EN AUDITORIA WEB ---
+
+1) wafw00f [DOMINIO]              -> saber si hay WAF y de que tipo
+2) Si hay WAF conocido -> buscar bypass especifico para ese fabricante
+3) Ajustar rate/threads en ffuf, nuclei, wpscan para no gatillar bloqueos
+4) Si "No WAF detected" -> se puede ser mas agresivo en fuzzing
+
+================================================================================

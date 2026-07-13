@@ -1,0 +1,106 @@
+================================================================================
+WPSCAN - CHEATSHEET
+Autor: D1n0
+================================================================================
+
+--- QUE ES ---
+
+Scanner especializado en WordPress. Enumera core/plugins/temas/usuarios y
+cruza contra la WPScan Vulnerability Database (WPVulnDB). Requiere API
+token gratuito (con limite de requests/dia) para el chequeo de CVEs.
+
+Se usa DESPUES de confirmar (con whatweb/nuclei) que el objetivo corre WP.
+
+
+--- INSTALACION / ACTUALIZAR ---
+
+gem install wpscan
+wpscan --update                     # actualiza la app y la BD local
+
+
+--- API TOKEN ---
+
+# Registro gratuito en wpscan.com/api -> token con limite diario
+wpscan --url [URL] --api-token [TOKEN]
+
+
+--- SINTAXIS BASE ---
+
+wpscan --url [URL]
+
+
+--- ENUMERACION (-e) ---
+
+wpscan --url [URL] -e vp            # vulnerable plugins
+wpscan --url [URL] -e vt            # vulnerable themes
+wpscan --url [URL] -e u             # usuarios
+wpscan --url [URL] -e ap            # todos los plugins (no solo vulnerables)
+wpscan --url [URL] -e at            # todos los temas
+wpscan --url [URL] -e cb            # config backups (wp-config.php.bak, etc.)
+wpscan --url [URL] -e dbe           # db exports expuestos
+wpscan --url [URL] -e m             # medios (media IDs)
+wpscan --url [URL] -e vp,vt,u       # combinar varios
+
+
+--- BRUTEFORCE DE LOGIN ---
+
+wpscan --url [URL] --passwords rockyou.txt -U admin
+wpscan --url [URL] --passwords rockyou.txt --usernames usuarios.txt
+wpscan --url [URL] --passwords rockyou.txt -U admin -t 10   # threads
+
+
+--- SIGILO / EVASION ---
+
+--stealthy                          # combina opciones para pasar mas desapercibido
+--random-user-agent
+--throttle [ms]                     # delay entre requests (evitar rate limit/WAF)
+--request-timeout [s]
+--disable-tls-checks                # ignorar certificado SSL invalido
+
+
+--- OUTPUT ---
+
+-o resultado.txt
+--format json                       # tambien: cli-no-colour
+-o resultado.json --format json
+
+
+--- PROXY (Burp) ---
+
+wpscan --url [URL] --proxy http://127.0.0.1:8080
+wpscan --url [URL] --proxy http://127.0.0.1:8080 --proxy-auth user:pass
+
+
+--- HEADERS / COOKIES ---
+
+wpscan --url [URL] --headers "Authorization: Bearer [TOKEN]"
+wpscan --url [URL] --cookie-string "PHPSESSID=abcd1234"
+
+
+--- USO BASICO ---
+
+# Enumeracion basica sin token (sin chequeo de CVEs)
+wpscan --url https://pepitopalotes.com
+
+# Enumeracion completa con CVEs
+wpscan --url https://pepitopalotes.com --api-token [TOKEN] -e vp,vt,u,ap,at,cb,dbe
+
+# Bruteforce tras identificar usuario "admin"
+wpscan --url https://pepitopalotes.com --passwords rockyou.txt -U admin --throttle 500
+
+
+--- INTERPRETACION TIPICA ---
+
+[!] Title: Plugin X <= 2.1 - SQL Injection    -> CVE identificado, buscar PoC
+[+] User(s) Identified                         -> candidatos para bruteforce
+config backup found (wp-config.php.bak)        -> credenciales DB potencialmente expuestas
+
+
+--- FLUJO TIPICO ---
+
+1) whatweb [DOMINIO]                              -> confirma "WordPress"
+2) wpscan --url [URL] --api-token [TOKEN] -e vp,vt,u,ap,at
+3) Version de plugin vulnerable -> buscar PoC (searchsploit/exploit-db)
+4) Usuarios enumerados -> bruteforce cuidadoso (--throttle) o phishing dirigido
+
+================================================================================

@@ -1,0 +1,76 @@
+================================================================================
+MOODLESCAN - CHEATSHEET
+Autor: D1n0
+================================================================================
+
+--- QUE ES ---
+
+Scanner especializado en Moodle (github.com/inc0d3/moodlescan). Identifica
+version exacta del core, plugins instalados y cruza contra una base de datos
+local de CVEs conocidos para Moodle. Equivalente a wpscan pero para Moodle.
+
+Se usa DESPUES de confirmar (con whatweb/nuclei) que el objetivo corre Moodle.
+
+
+--- INSTALACION ---
+
+git clone https://github.com/rlaneth/moodlescan.git
+cd moodlescan
+pip3 install -r requirements.txt --break-system-packages
+
+
+--- ACTUALIZAR BASE DE DATOS DE VULNERABILIDADES ---
+
+python3 moodlescan.py -u                # update
+python3 moodlescan.py --update
+
+
+--- SINTAXIS BASE ---
+
+python3 moodlescan.py -u [URL]
+
+
+--- FLAGS PRINCIPALES ---
+
+-u [URL]            # URL objetivo (ruta hasta /moodle/ si no esta en raiz)
+-k                  # Comprobar CVEs conocidos (known vulnerabilities)
+-r                  # Forzar deteccion aunque no confirme ser Moodle
+--no-check-certificate  # Ignorar certificado SSL invalido
+-a "[user-agent]"   # User-Agent personalizado
+
+
+--- USO BASICO ---
+
+# Fingerprint simple (version + plugins detectados)
+python3 moodlescan.py -u https://pepitopalotes.com/moodle/
+
+# Con chequeo de vulnerabilidades conocidas
+python3 moodlescan.py -u https://pepitopalotes.com/moodle/ -k
+
+# Forzar si esta en una ruta no estandar / deteccion dudosa
+python3 moodlescan.py -u https://pepitopalotes.com/lms/ -k -r
+
+
+--- QUE DETECTA ---
+
+- Version exacta de Moodle (via /lib/upgrade.txt, /course/format/... , CHANGES.txt)
+- Plugins instalados y su version
+- CVEs aplicables a esa version de core y de cada plugin
+
+
+--- LIMITACIONES CONOCIDAS ---
+
+- Si la instalacion oculta /lib/upgrade.txt o similar, la deteccion de
+  version puede fallar -> probar con -r o fingerprint manual via favicon/HTML
+- Base de datos de CVEs es local -> hay que mantenerla actualizada (-u)
+  antes de cada auditoria para no perder CVEs recientes
+
+
+--- FLUJO TIPICO ---
+
+1) whatweb [DOMINIO]              -> confirma "Moodle" en el stack
+2) moodlescan -u [URL] -k          -> version + CVEs conocidos
+3) Si hay CVE aplicable -> buscar PoC (searchsploit / exploit-db)
+4) Revisar tambien plugins de terceros detectados (fuente comun de RCE/SQLi)
+
+================================================================================

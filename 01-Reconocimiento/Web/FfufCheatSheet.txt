@@ -1,0 +1,127 @@
+================================================================================
+FFUF - CHEATSHEET
+Autor: D1n0
+================================================================================
+
+--- QUE ES ---
+
+Fuzzer generico. La palabra clave FUZZ se sustituye por cada linea de la
+wordlist, y puede colocarse en CUALQUIER parte de la peticion (URL, header,
+body, Host). Eso lo diferencia de gobuster/dirb, limitados a un solo modo.
+
+
+--- SINTAXIS BASE ---
+
+ffuf -u [URL con FUZZ] -w [wordlist]
+
+
+--- FUZZING DE DIRECTORIOS / FICHEROS ---
+
+ffuf -u http://[IP-VICTIMA]/FUZZ -w wordlist.txt
+ffuf -u http://[IP-VICTIMA]/FUZZ -w wordlist.txt -e .php,.txt,.html,.bak
+
+
+--- FUZZING DE SUBDOMINIOS (Host header) ---
+
+ffuf -u https://FUZZ.[DOMINIO] -w subdominios.txt -H "Host: FUZZ.[DOMINIO]"
+
+
+--- FUZZING DE VHOSTS (misma IP, distinto Host) ---
+
+ffuf -u http://[IP-VICTIMA]/ -w vhosts.txt -H "Host: FUZZ" -fs [TAMANO-DEFAULT]
+
+
+--- FUZZING DE PARAMETROS GET ---
+
+ffuf -u "http://[IP-VICTIMA]/page.php?FUZZ=valor" -w params.txt
+
+
+--- FUZZING DE VALORES DE PARAMETRO (ej. IDOR) ---
+
+ffuf -u "http://[IP-VICTIMA]/page.php?id=FUZZ" -w numeros.txt
+
+
+--- FUZZING EN POST BODY ---
+
+ffuf -u http://[IP-VICTIMA]/login -w wordlist.txt \
+  -X POST -d "username=admin&password=FUZZ" \
+  -H "Content-Type: application/x-www-form-urlencoded"
+
+
+--- FUZZING EN HEADERS ---
+
+ffuf -u http://[IP-VICTIMA]/ -w wordlist.txt -H "X-Forwarded-For: FUZZ"
+
+
+--- MULTIPLES WORDLISTS / MULTIPLES FUZZ KEYWORDS ---
+
+ffuf -u http://[IP-VICTIMA]/FUZZ1/FUZZ2 -w usuarios.txt:FUZZ1 -w pass.txt:FUZZ2
+
+
+--- MATCHERS (quedarse con...) ---
+
+-mc 200,301,302     # match por codigo de respuesta
+-ms [n]             # match por tamano
+-mw [n]             # match por numero de palabras
+-ml [n]             # match por numero de lineas
+-mr "regex"         # match por regex en el body
+-mt [ms]            # match por tiempo de respuesta
+
+
+--- FILTROS (descartar...) ---
+
+-fc 404             # filtrar por codigo
+-fs 1234            # filtrar por tamano (clave contra paginas 404 "custom" con código 200)
+-fw [n]             # filtrar por numero de palabras
+-fl [n]             # filtrar por numero de lineas
+-fr "regex"         # filtrar por regex
+
+
+--- AUTOCALIBRACION (detecta falsos positivos solo) ---
+
+ffuf -u http://[IP-VICTIMA]/FUZZ -w wordlist.txt -ac
+
+
+--- RENDIMIENTO ---
+
+-t 100              # threads (default 40)
+-rate [n]           # limitar peticiones/seg (util si hay WAF/rate limit)
+-p 0.1-0.5          # delay aleatorio entre peticiones (segundos)
+-timeout [s]        # timeout por peticion
+
+
+--- RECURSION (fuzzing recursivo de directorios) ---
+
+ffuf -u http://[IP-VICTIMA]/FUZZ -w wordlist.txt -recursion -recursion-depth 2
+
+
+--- OUTPUT ---
+
+-o resultado.json -of json     # formatos: json, ejson, html, md, csv, all
+-v                              # verbose
+
+
+--- REQUEST DESDE FICHERO (peticion capturada de Burp) ---
+
+ffuf -request peticion.txt -request-proto https -w wordlist.txt
+
+
+--- COOKIES / AUTENTICACION ---
+
+ffuf -u http://[IP-VICTIMA]/FUZZ -w wordlist.txt -b "PHPSESSID=abcd1234"
+ffuf -u http://[IP-VICTIMA]/FUZZ -w wordlist.txt -H "Authorization: Bearer [TOKEN]"
+
+
+--- COMBOS UTILES ---
+
+# Fuzzing de directorios limpio (filtrando 404 y autocalibrando)
+ffuf -u http://[IP-VICTIMA]/FUZZ -w /usr/share/seclists/Discovery/Web-Content/raft-medium-directories.txt \
+  -mc 200,204,301,302,307,401,403 -ac -t 50 -o ffuf_dirs.json -of json
+
+# Subdominios con filtrado por tamano de respuesta "no existe"
+ffuf -u https://FUZZ.[DOMINIO] -w subdominios.txt -H "Host: FUZZ.[DOMINIO]" -fs [TAMANO]
+
+# Fuzzing de parametro con extensiones comunes
+ffuf -u http://[IP-VICTIMA]/FUZZ -w wordlist.txt -e .php,.bak,.zip,.old -mc 200,403
+
+================================================================================

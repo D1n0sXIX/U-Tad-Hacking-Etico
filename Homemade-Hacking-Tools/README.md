@@ -17,3 +17,11 @@ Python Tool developed for an XSS practice, detects parameters that can be violat
 ### Nmap Scanner (`Nmap`)
 
 Python Tool to make nmaps more convenient in a local environment without having to know all the nmap fags ➜ **Nmap for Dummies**
+
+### Recon Tool (`d1n0s-recon-tool`)
+
+Modular Python recon tool for Red Team exercises. Automates Company → ASN → Domains → Subdomains → Enumerate → Prioritize, dumping results to console and Excel.
+
+### Attack Surface Recon (`d1n0s-attack-surface-recon`)
+
+Fills the course's Attack Surface Excel template end-to-end: ASN/IP ranges, domain/subdomain enumeration (crt.sh, Amass, Assetfinder), active host discovery (Nmap ping sweep), IP enrichment (Shodan) and cloud asset discovery (Cloud Enum).

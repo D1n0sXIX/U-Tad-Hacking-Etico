@@ -1,0 +1,115 @@
+================================================================================
+NUCLEI - CHEATSHEET
+Autor: D1n0
+================================================================================
+
+--- QUE ES ---
+
+Escaner de vulnerabilidades basado en templates YAML (comunidad + Project
+Discovery). Cada template define una peticion + condicion que confirma un
+fallo concreto: CVE, misconfiguration, panel expuesto, secreto filtrado...
+
+No descubre superficie nueva (eso es ffuf/amass) -> confirma fallos ya
+catalogados sobre superficie que ya conoces.
+
+
+--- INSTALACION / ACTUALIZAR TEMPLATES ---
+
+nuclei -update-templates
+nuclei -ut                          # alias corto
+
+# Ubicacion tipica de templates
+~/.local/nuclei-templates/
+
+
+--- SINTAXIS BASE ---
+
+nuclei -u [URL]
+nuclei -l [lista-urls.txt]
+
+
+--- SELECCION DE TEMPLATES ---
+
+-t cves/                     # solo CVEs
+-t exposed-panels/           # paneles de admin expuestos
+-t misconfiguration/         # malas configuraciones
+-t vulnerabilities/          # vulns generales por tecnologia
+-t technologies/             # fingerprinting de tecnologias
+-t default-logins/           # credenciales por defecto
+-t [ruta-template.yaml]      # template concreto
+-tags wordpress,cve          # filtrar por tags
+-etags dos                   # excluir tags (ej: evitar templates de DoS)
+-exclude-templates [ruta]    # excluir un template concreto
+-nt                          # solo templates nuevos (added recientemente)
+
+
+--- FILTRO POR SEVERIDAD ---
+
+-severity critical,high
+-severity critical,high,medium,low,info
+
+
+--- RENDIMIENTO ---
+
+-c [n]              # concurrencia (templates en paralelo, default 25)
+-rl [n]             # rate limit, requests/segundo (bajar si hay WAF)
+-bs [n]             # bulk size (hosts en paralelo por template)
+-timeout [s]        # timeout por peticion
+-retries [n]        # reintentos
+
+
+--- OUTPUT ---
+
+-o resultado.txt
+-j / -jsonl          # salida en JSONL
+-silent              # solo resultados, sin banner
+-v                   # verbose
+-stats               # mostrar progreso/estadisticas en vivo
+
+
+--- HEADERS / AUTH ---
+
+-H "Authorization: Bearer [TOKEN]"
+-H "Cookie: PHPSESSID=abcd1234"
+
+
+--- PROXY (para ver peticiones en Burp) ---
+
+nuclei -u https://pepitopalotes.com -p http://127.0.0.1:8080
+
+
+--- INTERACTSH (deteccion de blind vulns: SSRF, blind SQLi, etc.) ---
+
+nuclei -u https://pepitopalotes.com -t vulnerabilities/ -iserver [interactsh-server]
+# Por defecto usa el servidor publico de Project Discovery si no se especifica
+
+
+--- RESUMIR ESCANEO INTERRUMPIDO ---
+
+nuclei -l urls.txt -resume resume-state.cfg
+
+
+--- USO BASICO ---
+
+# Escaneo simple con todos los templates por defecto
+nuclei -u https://pepitopalotes.com
+
+# Solo CVEs criticos/altos
+nuclei -u https://pepitopalotes.com -t cves/ -severity critical,high
+
+# Escaneo masivo tras recon (subdominios vivos)
+nuclei -l subdominios_vivos.txt -severity critical,high,medium -o nuclei_out.txt
+
+# Paneles expuestos + credenciales por defecto (post-recon rapido)
+nuclei -l subdominios_vivos.txt -t exposed-panels/,default-logins/
+
+
+--- FLUJO TIPICO (COMBO PROJECT DISCOVERY) ---
+
+subfinder -d [DOMINIO] -silent | httpx -silent | nuclei -severity critical,high -o resultado.txt
+
+1) subfinder/amass  -> descubrir subdominios
+2) httpx            -> filtrar cuales estan vivos (HTTP/HTTPS)
+3) nuclei            -> confirmar vulnerabilidades sobre los vivos
+
+================================================================================

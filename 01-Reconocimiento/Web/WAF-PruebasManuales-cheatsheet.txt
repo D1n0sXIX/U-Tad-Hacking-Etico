@@ -1,0 +1,131 @@
+================================================================================
+PRUEBAS MANUALES SOBRE WAF - CHEATSHEET
+Autor: D1n0
+================================================================================
+
+--- QUE ES ---
+
+Complemento a wafw00f (ver Wafw00fCheatSheet.txt): pruebas manuales para
+detectar y caracterizar un WAF cuando la herramienta automatica no lo
+identifica, o para entender el comportamiento real de la app detras de el
+durante la fase de enumeracion (antes de explotar nada).
+
+Tres bloques: (1) fingerprinting manual, (2) distinguir bloqueo WAF vs error
+de la app, (3) no gatillar el WAF mientras enumeras.
+
+
+--- 1) FINGERPRINTING MANUAL (SIN HERRAMIENTA) ---
+
+Idea: mandar un payload "ruidoso" a mano contra un parametro/endpoint y ver
+que cambia respecto a una peticion normal.
+
+Payloads de sondeo tipicos (solo para provocar reaccion, no para explotar):
+
+    ' OR '1'='1
+    <script>alert(1)</script>
+    ../../../../etc/passwd
+    ; cat /etc/passwd
+    UNION SELECT NULL--
+
+Que mirar en la respuesta:
+
+    - Codigo de estado -> 403 / 406 / 501 / 999 en vez del 200/404 normal
+    - Pagina de bloqueo con marca propia ("Request blocked", "Incident ID",
+      logo del fabricante)
+    - Cabeceras/cookies delatoras:
+        Cloudflare   -> cf-ray, __cfduid, cf-cache-status
+        Incapsula    -> incap_ses_*, visid_incap_*, X-Iinfo
+        Akamai       -> X-Akamai-*, AkamaiGHost
+        F5 BIG-IP    -> BIGipServer*, X-WA-Info
+        Sucuri       -> X-Sucuri-ID, X-Sucuri-Cache
+        ModSecurity  -> Server: Mod_Security / mensaje generico OWASP CRS
+    - Tiempo de respuesta anomalo (el WAF anade latencia al inspeccionar)
+    - Fingerprint de TLS/cert distinto al de la app real (WAF como proxy)
+
+Comando base para comparar cabeceras a mano:
+
+    curl -i https://[DOMINIO]/
+    curl -i "https://[DOMINIO]/?id=' OR '1'='1"
+
+    # Diff rapido entre peticion limpia y sospechosa
+    curl -is https://[DOMINIO]/ -o limpia.txt
+    curl -is "https://[DOMINIO]/?id=<script>alert(1)</script>" -o sospechosa.txt
+    diff limpia.txt sospechosa.txt
+
+
+--- 2) BLOQUEO DEL WAF vs ERROR REAL DE LA APP ---
+
+Regla mental: el WAF es el portero en la puerta, la app es el dependiente
+dentro de la tienda. El portero rechaza igual sin importar lo que pidas;
+el dependiente responde distinto segun el problema real.
+
+Senales de que es el WAF (portero):
+
+    - Respuesta identica (mismo body/tamano) sin importar el endpoint o
+      parametro atacado
+    - Pagina generica de "Acceso denegado" / "Request blocked"
+    - Aparece con CUALQUIER payload que "suene" a ataque, incluso si el
+      endpoint ni siquiera existe
+    - Cabeceras del fabricante del WAF (ver bloque 1)
+
+Senales de que es la app (dependiente):
+
+    - El mensaje de error cambia segun el payload/endpoint
+    - Trazas de stack, nombre de framework/lenguaje, rutas de servidor
+      expuestas
+    - Codigo 500 con detalle especifico, o 404 real (recurso no existe)
+    - Se comporta igual con y sin el payload malicioso salvo por la logica
+      propia de la app
+
+Metodologia (baseline antes de sospechar):
+
+    1) Peticion limpia al endpoint/parametro real -> guardar respuesta base
+    2) Peticion con payload malicioso al MISMO endpoint/parametro
+    3) Comparar: si solo cambia por el WAF, el body de bloqueo es identico
+       al que sale probando el mismo payload en un endpoint que no existe
+    4) Probar el mismo payload en 2-3 endpoints distintos: si el bloqueo es
+       calcado en todos, es el WAF, no la app
+
+
+--- 3) EVITAR GATILLAR EL WAF DURANTE ENUMERACION ---
+
+En esta fase el objetivo es enumerar (no explotar), asi que la prioridad es
+no hacer ruido, no colar bypass de inyeccion (eso es fase 02, Vectores de
+Acceso).
+
+    - Bajar el ritmo de peticiones (rate limiting) en ffuf/gobuster/wpscan
+      para no superar el umbral de deteccion del WAF
+        ffuf -u https://[DOMINIO]/FUZZ -w wordlist.txt -rate 5 -p 0.5-1.5
+
+    - Wordlists de fuzzing "limpias": nombres de rutas/ficheros, sin
+      payloads de ataque mezclados (dejar sqli/xss wordlists para vectores
+      de acceso)
+
+    - Rotar User-Agent / cabeceras para no parecer trafico de escaner
+        curl -H "User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64)" ...
+
+    - Variar el metodo HTTP si el WAF filtra distinto por metodo
+      (GET vs POST vs HEAD)
+
+    - Si saltan bloqueos (429/403) durante la enumeracion -> parar, bajar
+      threads, y anotarlo en el informe como control de seguridad activo
+      (ya es un hallazgo en si mismo)
+
+    - Bypass "duro" (encoding, comentarios SQL, doble URL-encode, case
+      randomization) NO es enumeracion, pertenece a la fase de explotacion
+      (02-Vectores-Acceso) -> aqui solo se documenta que existe un WAF y
+      que lo bloquea, no se rompe todavia
+
+
+--- FLUJO TIPICO ---
+
+1) wafw00f -a [DOMINIO]                    -> deteccion automatica primero
+2) Si no detecta nada -> fingerprinting manual (bloque 1)
+3) Antes de dar por bueno cualquier 403/404 durante enumeracion -> aplicar
+   metodologia del bloque 2 (WAF vs app)
+4) Ajustar rate/headers/wordlists (bloque 3) para completar la enumeracion
+   sin gatillar bloqueos innecesarios
+5) Documentar en el informe: WAF presente, fabricante (si se identifico),
+   comportamiento observado -> input para la fase de explotacion
+
+================================================================================

@@ -1,0 +1,25 @@
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ─── Entornos virtuales ──────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+
+# ─── Reportes generados (datos de la app auditada, no deben subirse) ─────────
+*.json
+*.csv
+
+# ─── Registro interno de desarrollo (no es documentación pública) ────────────
+MEMORIA.md
+
+# ─── Sistema ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ─── IDEs ────────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp

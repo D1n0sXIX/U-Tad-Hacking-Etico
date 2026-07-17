@@ -1,0 +1,122 @@
+================================================================================
+DENEGACION DE SERVICIO (DoS) - CATEGORIAS DE PRUEBA Y RECONOCIMIENTO DE RESILIENCIA
+Autor: D1n0
+================================================================================
+
+--- QUE ES / ALCANCE ---
+
+A diferencia del resto de fase de Reconocimiento (pasiva/no intrusiva), un
+test de DoS es DESTRUCTIVO por definicion: puede tirar el servicio real.
+
+Por eso:
+    - Requiere autorizacion explicita y por escrito, separada del resto del
+      alcance (WSTG / PTES lo tratan como categoria aparte)
+    - Se acuerda ventana horaria con el cliente
+    - En la mayoria de auditorias NO se ejecuta trafico de ataque real; se
+      documentan las CATEGORIAS de riesgo (para que el cliente las revise
+      en codigo/config) y se hace RECONOCIMIENTO PASIVO de resiliencia
+
+Este documento cubre solo eso: (1) categorias de prueba a nivel conceptual,
+sin lanzar ataques, y (2) reconocimiento no intrusivo de las protecciones
+que ya tiene el activo. No incluye herramientas/comandos de flood.
+
+
+--- 1) CATEGORIAS DE PRUEBAS DE DoS (WSTG-DOS, conceptual) ---
+
+Se documentan como HALLAZGO POTENCIAL a revisar en codigo/arquitectura, no
+como ataque a ejecutar sobre el activo real:
+
+    Anti-automation / Account Lockout
+        - Si el mecanismo de bloqueo de cuenta se activa con pocos intentos
+          fallidos, un atacante puede bloquear cuentas legitimas a proposito
+          (DoS contra usuarios concretos) mandando logins fallidos con su
+          username
+        - Revisar: numero de intentos, si el lockout es por IP o por cuenta,
+          si hay captcha/rate limit antes del bloqueo definitivo
+
+    ReDoS (Regular Expression DoS)
+        - Regex mal escritas (backtracking catastrofico) pueden colgar el
+          servidor con un input de texto especifico y corto
+        - Revisar: validaciones de formularios (email, telefono...) que usen
+          regex complejas con grupos anidados/repeticion
+
+    Asignacion de recursos controlada por el usuario
+        - Parametros que el usuario controla y que definen tamano/cantidad
+          (ej: ?page_size=999999, paginacion, exportacion de reportes)
+        - Subida de ficheros sin limite de tamano/cantidad -> agotar disco
+        - XML entity expansion / zip bombs -> agotar memoria al parsear
+
+    Input de usuario como contador de bucle / recursividad
+        - JSON/XML anidado sin limite de profundidad -> parser se cuelga
+        - Uploads con nombres/estructuras recursivas
+
+    Escritura de datos de usuario a disco sin limite
+        - Logs, cache, ficheros temporales que crecen sin control con
+          input del atacante -> agotar espacio en disco
+
+    DoS a nivel de protocolo HTTP (solo mencionar el concepto, no ejecutar)
+        - Slow HTTP (cabeceras/body enviados muy despacio) -> agota el pool
+          de conexiones del servidor si no hay timeout agresivo
+        - Se documenta como "revisar timeouts de conexion configurados",
+          no se lanza el ataque salvo autorizacion especifica y en entorno
+          de pruebas aislado
+
+
+--- 2) RECONOCIMIENTO DE RESILIENCIA (PASIVO, SIN TRAFICO DE ATAQUE) ---
+
+Objetivo: saber que proteccion ya tiene el activo antes de valorar riesgo,
+sin generar carga.
+
+    Identificar CDN / proteccion anti-DDoS
+        - Cabeceras de respuesta -> cf-ray (Cloudflare), X-Akamai-*,
+          X-Iinfo (Incapsula/Imperva), X-Amz-Cf-Id (CloudFront + Shield)
+        - whois / dig sobre el dominio -> nameservers del proveedor
+        - Certificado TLS -> emisor/SAN puede delatar el proxy
+
+            dig [DOMINIO] +short
+            whois [DOMINIO] | grep -i "name server"
+            curl -sI https://[DOMINIO] | grep -iE "cf-ray|akamai|x-iinfo|x-amz-cf"
+            openssl s_client -connect [DOMINIO]:443 -servername [DOMINIO] </dev/null 2>/dev/null | openssl x509 -noout -issuer -subject
+
+    Buscar la IP de origen real (bypass de CDN) -- solo para EVIDENCIAR
+    exposicion, no para atacarla
+        - Historial DNS (crt.sh, SecurityTrails, viewdns.info) por si el
+          origen quedo expuesto en un registro A antiguo antes de meter CDN
+        - Subdominios que no pasan por el CDN (dev., staging., mail.,
+          ftp., api-internal.) apuntando directo al origen
+        - Shodan/Censys por certificado TLS identico fuera del rango del CDN
+
+            crt.sh -> buscar [DOMINIO] y revisar subdominios historicos
+            shodan search ssl.cert.subject.CN:"[DOMINIO]"
+
+    Cabeceras de rate limiting ya presentes (indican que el activo ya se
+    protege, dato relevante para el informe)
+
+            curl -sI https://[DOMINIO] | grep -iE "x-ratelimit|retry-after"
+
+    Multiples IPs / anycast (indicador de balanceo/CDN robusto vs IP unica
+    sin proteccion)
+
+            dig [DOMINIO] +short
+            # Si aparece 1 sola IP fija y sin cabeceras de CDN -> activo
+            # potencialmente mas expuesto a DoS, anotarlo como hallazgo
+
+    Paginas de estado / SLA publicos (status.[DOMINIO], si existen) pueden
+    indicar el nivel de resiliencia que la propia empresa reconoce
+
+
+--- FLUJO TIPICO PARA EL INFORME ---
+
+1) Confirmar que DoS activo NO esta autorizado (caso mas comun) -> pasar
+   directo al reconocimiento pasivo (bloque 2) y documentar categorias de
+   riesgo a nivel de codigo (bloque 1) como recomendaciones, no como PoC
+2) Reconocimiento pasivo: identificar CDN/anti-DDoS, buscar exposicion de
+   IP origen, revisar cabeceras de rate limiting
+3) Si el origen esta expuesto (bypass del CDN posible) -> hallazgo de alto
+   impacto aunque no se ataque: "la proteccion anti-DDoS se puede evadir"
+4) Documentar categorias de DoS de codigo/logica (lockout, ReDoS, uploads
+   sin limite...) como puntos a revisar con el equipo de desarrollo
+5) Si el cliente SI autoriza DoS activo por escrito -> eso ya es un test
+   aparte, coordinado, fuera del alcance de estos apuntes de enumeracion
+
+================================================================================

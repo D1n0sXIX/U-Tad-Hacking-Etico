@@ -11,7 +11,9 @@ FLAGS - DESCUBRIMIENTO DE HOSTS:
   -Pn               : saltar ICMP echo requests
   -n                : desactivar resolución DNS
   -PE               : ping usando ICMP Echo Requests
+  -PR               : ARP ping (por defecto en LAN, el más rápido y fiable ahí)
   --disable-arp-ping: desactivar ARP ping requests
+  --traceroute      : trazar ruta de salto hasta el objetivo
 
 FLAGS - ESCANEO DE PUERTOS:
   -sS               : TCP SYN scan (stealth, requiere root)
@@ -57,18 +59,31 @@ FLAGS - DEBUG:
 
 SCRIPTS NSE ÚTILES:
   --script=vuln                : vulnerabilidades generales
+  --script=vulners              : cruza versiones detectadas con CVEs (vulners.com)
   --script=http-enum           : enumerar rutas web
+  --script=http-title,http-methods : título de la página y métodos HTTP permitidos
   --script=smb-vuln-ms17-010   : EternalBlue
+  --script=smb-enum-shares,smb-enum-users : enumerar shares/usuarios SMB
   --script=ftp-anon            : login anónimo FTP
 
 COMBOS:
   # Descubrir hosts en red
   nmap -sn [IP/MASCARA]
 
+  # LAN rápido: solo detectar máquinas vivas (ARP ping, sin resolver DNS, sin puertos)
+  nmap -sn -PR -n [IP/MASCARA]
+
+  # LAN + SO: descubrimiento ARP + fingerprint de SO de cada host vivo
+  # (no se puede combinar con -sn, -O necesita un escaneo de puertos real)
+  nmap -PR -O -T4 --osscan-guess [IP/MASCARA]
+
   # Hosts mas descriptivos
   nmap -sV -O [IP]
   # Escaneo rápido top puertos
   nmap -sV -sC -T4 [IP-OBJETIVO]
+
+  # Top 1000 puertos con servicios (recon rápido antes del -p-)
+  nmap -sV --top-ports 1000 -T4 --open [IP-OBJETIVO]
 
   # Escaneo completo todos los puertos
   nmap -sS -sV -sC -O -p- -T4 [IP-OBJETIVO]
@@ -76,8 +91,20 @@ COMBOS:
   # Sin ping (target no responde ICMP) + vuln
   nmap -Pn -p- --script=vuln [IP-OBJETIVO]
 
+  # Vulnerabilidades: versiones detectadas cruzadas contra CVEs conocidos
+  nmap -sV --script vuln,vulners -T4 --open [IP-OBJETIVO]
+
+  # Enumeración SMB/AD clásica: shares, usuarios, SO, CVEs SMB (EternalBlue, etc)
+  nmap -p 139,445 --script smb-os-discovery,smb-enum-shares,smb-enum-users,smb-vuln* [IP-OBJETIVO]
+
+  # Recon web rápido: puertos comunes + título + métodos + enum de rutas
+  nmap -p 80,443,8080,8443 -sV --script http-title,http-methods,http-enum [IP-OBJETIVO]
+
   # Stealth con decoys
   nmap -sS -D RND:5 -T2 [IP-OBJETIVO]
+
+  # Mapeo de firewall con evasión (ACK scan + fragmentación + decoys)
+  nmap -sA -f -D RND:10 -T2 [IP-OBJETIVO]
 
   # Guardar en todos los formatos
   nmap -sV -sC -T4 -oA escaneo [IP-OBJETIVO]

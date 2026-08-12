@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 # Determina qué adapter usar para un proyecto, a partir de sus ficheros.
 #
 # Fase 1: solo ecosistema JS/TS. Señal principal: dependencias declaradas en package.json

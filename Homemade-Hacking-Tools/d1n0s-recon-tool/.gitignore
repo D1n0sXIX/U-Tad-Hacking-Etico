@@ -8,7 +8,6 @@
 __pycache__/
 *.pyc
 *.pyo
-.pytest_cache/
 
 # VS Code
 .vscode/

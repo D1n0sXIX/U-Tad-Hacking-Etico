@@ -1,6 +1,8 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import re
 
-# --- Ficheros a escanear / ignorar ---
 SCAN_EXTENSIONS = (".ts", ".tsx", ".js", ".jsx")
 IGNORED_DIRS = {
     "node_modules", ".git", "playwright-report", "test-results",
@@ -15,16 +17,13 @@ HTTP_CALL_RE = re.compile(
     rf"\.({'|'.join(_METHODS)})\(\s*[`'\"]([^`'\"]+)[`'\"]",
 )
 
-# --- Navegación: page.goto('/algo') ---
 GOTO_RE = re.compile(r"page\.goto\(\s*[`'\"]([^`'\"]+)[`'\"]")
 
-# --- fetch('...') crudo ---
 FETCH_RE = re.compile(r"(?<!\.)\bfetch\(\s*[`'\"]([^`'\"]+)[`'\"]")
 
 # Método explícito cerca de un fetch(...): fetch(url, { method: 'POST' })
 FETCH_METHOD_HINT_RE = re.compile(r"method\s*:\s*[`'\"](\w+)[`'\"]")
 
-# --- baseURL declarada en playwright*.config.* ---
 BASE_URL_RE = re.compile(r"baseURL\s*:\s*[`'\"]([^`'\"]+)[`'\"]")
 CONFIG_FILE_GLOB = "playwright*.config.*"
 

@@ -12,9 +12,6 @@ env/
 *.json
 *.csv
 
-# ─── Registro interno de desarrollo (no es documentación pública) ────────────
-MEMORIA.md
-
 # ─── Sistema ─────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db

@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 # ─── Empresas objetivo ───────────────────────────────────────────────────────
 # Rellenar con los datos obtenidos en la investigación corporativa previa:
 #   - Wikipedia, web corporativa, CNMV, Banco de España, Registro Mercantil

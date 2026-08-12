@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 # Contrato que debe cumplir cada paquete adapters/<framework>/.
 # No es una interfaz estricta (Python + duck typing), pero fija la forma que main.py
 # espera para poder tratar todos los adapters igual. Sirve de referencia al añadir uno

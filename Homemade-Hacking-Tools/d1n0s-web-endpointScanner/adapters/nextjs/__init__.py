@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 # Adapter Next.js — cumple el contrato de adapters/base.py reutilizando tal cual los
 # módulos de d1n0s-Next-endpointScanner.
 

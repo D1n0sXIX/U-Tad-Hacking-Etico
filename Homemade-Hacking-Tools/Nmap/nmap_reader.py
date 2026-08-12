@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# nmap_reader.py
-# D1n0 / Alejandro Mamán López-Mingo - INSO3A - 2024-06
-# Partially made with Claude
+
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 """
-nmap_reader.py — Nmap output reader (XML and plain text)
 Usage: python3 nmap_reader.py <file.xml|file.txt|file.nmap> [...]
        python3 nmap_reader.py *.xml *.txt
 """
@@ -32,11 +32,9 @@ console = Console() if HAS_RICH else None
 
 
 def parse_xml(filepath):
-    # Load and parse XML
     tree = ET.parse(filepath)
     root = tree.getroot()
 
-    # General scan info
     scan_info = {
         "args":    root.get("args", "N/A"),
         "start":   root.get("startstr", "N/A"),
@@ -44,45 +42,37 @@ def parse_xml(filepath):
         "source":  "xml",
     }
 
-    # Scan elapsed time
     runstats = root.find("runstats/finished")
     scan_info["elapsed"] = (runstats.get("elapsed", "?") + "s") if runstats is not None else "N/A"
 
-    # List of hosts
     hosts = []
     for host in root.findall("host"):
         status = host.find("status")
         if status is None or status.get("state") != "up":
             continue
 
-        # Addresses (IPv4, IPv6, MAC...)
         addrs = {}
         for addr in host.findall("address"):
             addrs[addr.get("addrtype")] = addr.get("addr")
 
-        # Hostnames
         hostnames = [hn.get("name") for hn in host.findall("hostnames/hostname")]
 
-        # OS detection matches
         os_matches = [
             {"name": m.get("name"), "accuracy": m.get("accuracy")}
             for m in host.findall("os/osmatch")
         ]
 
-        # Ports
         ports = []
         for port in host.findall("ports/port"):
             state_el = port.find("state")
             svc_el   = port.find("service")
             state    = state_el.get("state") if state_el is not None else "?"
 
-            # NSE scripts output for this port
             scripts = [
                 {"id": s.get("id"), "output": s.get("output", "").strip()}
                 for s in port.findall("script")
             ]
 
-            # Service name — append tunnel type if present (e.g. ssl)
             service = svc_el.get("name", "") if svc_el is not None else ""
             tunnel  = svc_el.get("tunnel", "") if svc_el is not None else ""
             if tunnel:
@@ -160,7 +150,6 @@ def parse_txt(filepath):
     for raw_line in lines:
         line = raw_line.rstrip()
 
-        # Scan header
         m = RE_SCAN_START.search(line)
         if m:
             scan_info["version"] = m.group(1)
@@ -172,7 +161,6 @@ def parse_txt(filepath):
             scan_info["elapsed"] = m.group(1) + "s"
             continue
 
-        # New host block
         m = RE_HOST.match(line)
         if m:
             flush_host()
@@ -195,13 +183,11 @@ def parse_txt(filepath):
         if current_host is None:
             continue
 
-        # MAC address
         m = RE_MAC.match(line)
         if m:
             current_host["addrs"]["mac"] = m.group(1)
             continue
 
-        # OS detection
         m = RE_OS_DETAIL.search(line) or RE_OS_GUESS.search(line)
         if m:
             for part in m.group(1).split(","):
@@ -214,7 +200,6 @@ def parse_txt(filepath):
                     })
             continue
 
-        # Port line
         m = RE_PORT.match(line.strip())
         if m:
             # Flush previous port before starting a new one
@@ -238,7 +223,6 @@ def parse_txt(filepath):
             }
             continue
 
-        # NSE script output lines (start with | or |_)
         stripped = line.lstrip()
         if stripped.startswith("|") and current_port is not None:
             m = RE_SCRIPT.match(stripped)

@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import shodan
 from config import SHODAN_API_KEY
 

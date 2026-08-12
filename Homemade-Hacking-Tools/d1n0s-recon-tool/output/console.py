@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table

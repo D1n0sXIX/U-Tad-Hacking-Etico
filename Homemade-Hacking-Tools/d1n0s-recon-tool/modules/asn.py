@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import utils
 from ipwhois import IPWhois
 from output.console import info, success, warning, print_table

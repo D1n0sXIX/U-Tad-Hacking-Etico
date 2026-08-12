@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import re
 
 # --- Fuentes de input reconocidas para Next.js (App Router y Pages Router) ---

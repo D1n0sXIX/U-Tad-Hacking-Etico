@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import requests
 import dns.resolver
 from config import VIEWDNS_API_KEY, REQUEST_TIMEOUT

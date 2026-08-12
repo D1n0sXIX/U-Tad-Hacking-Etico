@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import requests
 from config import CRTSH_TIMEOUT
 

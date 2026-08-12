@@ -397,4 +397,3 @@ Yanez
 Zamora
 
 [usuariofijo]
-user user

@@ -1,9 +1,10 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import utils
 from output.console import info, success, warning, print_table
 
-# Fuentes
 def _from_wikipedia(target):
-    # Busqueda en Wikipedia por el nombre
     resp = utils.get(
         "https://en.wikipedia.org/w/api.php",
         params={
@@ -17,7 +18,6 @@ def _from_wikipedia(target):
         warning("Wikipedia API no respondió")
         return []
 
-    # Guardar resultados en json
     data = resp.json()
 
     if not data["query"]["search"]:
@@ -36,7 +36,7 @@ def _from_wikipedia(target):
 
     
     return results_list
-# Otras fuentes:
+
 def _from_wikidata(target):
     resp = utils.get(
         "https://www.wikidata.org/w/api.php",
@@ -116,12 +116,10 @@ def get_company_info(results):
 
     data = []
 
-    # Fuentes
     data += _from_wikipedia(target)
     data += _from_wikidata(target)
     data += _from_duckduckgo(target)
 
-    # Limpiar duplicados y agregar
     results["companies"] = _deduplicate(data)
     print_table("Empresas encontradas", ["Nombre", "Fuente"], [(c["name"], c["source"]) for c in results["companies"]])
 

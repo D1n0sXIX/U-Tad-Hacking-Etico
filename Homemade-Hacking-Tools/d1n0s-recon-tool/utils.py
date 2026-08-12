@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import random
 import socket
 import dns.resolver
@@ -6,7 +9,6 @@ import requests
 import config
 
 
-#  User-agents
 _USER_AGENTS = [
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
@@ -20,7 +22,6 @@ _USER_AGENTS = [
     "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 Edg/124.0.0.0",
 ]
 
-# User-agent rotatorio
 def _random_ua():
     return random.choice(_USER_AGENTS)
 
@@ -45,7 +46,6 @@ def get(url, params=None, headers=None, timeout=None):
         return None
 
 
-# resolve() --> resuelve hostname a IPs
 def resolve(hostname, timeout=None):
     resolver = dns.resolver.Resolver()
     resolver.lifetime = timeout
@@ -56,7 +56,6 @@ def resolve(hostname, timeout=None):
     except Exception:
         return []
 
-# ptr() --> consulta PTR inversa de una IP
 def ptr(ip, timeout=None):
     resolver = dns.resolver.Resolver()
     resolver.lifetime = timeout

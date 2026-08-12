@@ -1,0 +1,9 @@
+# ─── Wordlists generadas (emails reales de un objetivo, no apuntes) ──────────
+usuarios*.txt
+
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+
+# ─── Sistema ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

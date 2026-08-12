@@ -1,0 +1,9 @@
+# ─── Resultados de spray (usuario/password/resultado reales) ─────────────────
+*.csv
+
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+
+# ─── Sistema ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db

@@ -1,16 +1,9 @@
 #!/usr/bin/env python3
-# nmap_Scanner_v2.py
-# D1n0 / Alejandro Mamán López-Mingo - INSO3A - 2024-06 / 2026-06
-# Partially made with Claude
-"""
-nmap_Scanner_v2.py — Interactive Nmap wrapper with multi-target support
-  - Reads all flags, categories and profiles from nmap_ScannerConf.txt
-  - Interactive menu built dynamically from that file
-  - Save / load / delete custom profiles (written back to the .txt)
-  - Multiple targets: space/comma list or @file.txt
-  - Execution modes: merged, parallel, sequential
-  - Auto-reads results with nmap_reader_v2.py if available
-"""
+
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+# For Scriptkiddys...
+
 
 import sys
 import os
@@ -485,7 +478,6 @@ def main():
                 input("\nPress Enter to continue...")
                 continue
 
-            # Flag selection
             if choice == "1":
                 flags = select_flags(categories)
             else:
@@ -504,7 +496,6 @@ def main():
                 print(f"\nFlags:            {' '.join(flags) or '(none)'}")
                 print(f"Targets ({len(targets)}):  {', '.join(targets)}")
 
-            # Offer to save profile
             if choice == "1" and flags and confirm("Save this flag set as a profile?"):
                 name = ask("Profile name")
                 save_profile(name, flags)
@@ -514,7 +505,6 @@ def main():
             # Execution mode (only asked when multiple targets)
             exec_mode = select_exec_mode(len(targets)) if len(targets) > 1 else "single"
 
-            # Output format + directory
             fmt, out_dir = ask_output_fmt()
             ts           = datetime.now().strftime("%Y%m%d_%H%M%S")
             xml_files    = []

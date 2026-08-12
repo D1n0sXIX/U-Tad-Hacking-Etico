@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 # Modulo que propone variantes de payloads en funcion de los filtros detectados
 
 # Los filtros mas comunes y que vamos a probar son:
@@ -8,10 +11,8 @@
 # Case folding → SCRIPT → script o viceversa
 # Truncado → el valor se corta a X caracteres
 
-# Funcion que abre el fichero de filtros.txt y devuleve lalista de filtros que podemos usar
 def cargarFiltros():
     with open("wordlists/filtros.txt", "r") as f:
-        # Crea una lista con cada linea del fichero
         filtros = [linea.strip() for linea in f if linea.strip()]
     return filtros
 
@@ -33,20 +34,15 @@ def clasificar_filtro(filtro, response):
             return "eliminado"
 
 def probar_filtros(filtros, session, parametros_reflejados):
-    # Para cada parametro reflejado, probamos cada filtro y clasificamos el resultado
     for parametro in parametros_reflejados:
-        # Creamos un diccionario para almacenar los resultados de cada filtro en este parametro
         parametro["filtros"] = {}
-        # Para cada filtro, hacemos una peticion y clasificamos el resultado
         for filtro in filtros:
-            # Hacemos la peticion dependeindo del tipo de parametro
             if parametro["tipo"] == "GET_URL" or parametro["tipo"] == "GET_HTML":
                 response = session.get(parametro["etiqueta"], params={parametro["parametro"]: filtro})
             elif parametro["tipo"] == "POST":
                 response = session.post(parametro["etiqueta"], data={parametro["parametro"]: filtro})
             else:
                 continue
-            # Clasificamos el resultado y lo añadimos al diccionario
             parametro["filtros"][filtro] = clasificar_filtro(filtro, response)
     return parametros_reflejados
 

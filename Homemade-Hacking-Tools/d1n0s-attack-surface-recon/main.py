@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import sys
 import shutil
 from rich.console import Console
@@ -17,7 +21,7 @@ def banner():
     console.print("""
 [bold cyan]╔══════════════════════════════════════════╗
 ║      Attack Surface Recon Tool           ║
-║      ABANCA - Ethical Hacking INSO3A     ║
+║      X - Ethical Hacking INSO3A     ║
 ╚══════════════════════════════════════════╝[/bold cyan]
 """)
 
@@ -46,7 +50,6 @@ def run():
         "subdominios": {},   # fqdn → dict
     }
 
-    # ─── 1. BGP + RIPE por cada ASN ──────────────────────────────────────────
     console.rule("[bold]Fase 1 · ASNs y Rangos de red[/bold]")
     rir_map = {}
     for asn in KNOWN_ASNS:
@@ -63,9 +66,8 @@ def run():
             })
             console.print(f"  [green]+[/green] {p['cidr']}")
 
-    # ─── 2. Tabla de empresas ────────────────────────────────────────────────
     console.rule("[bold]Fase 2 · Empresas[/bold]")
-    ASN_CONFIRMED = {"ABANCA CORPORACIÓN BANCARIA", "NCG BANCO"}
+    ASN_CONFIRMED = {"X", "NCG BANCO"}
     for company in COMPANY_NAMES:
         name_upper = company["name"].upper()
         tiene_asn = any(kw in name_upper for kw in ASN_CONFIRMED)
@@ -80,7 +82,6 @@ def run():
         })
         console.print(f"  + {company['name']}")
 
-    # ─── 3. Inicializar dominios con seed ────────────────────────────────────
     console.rule("[bold]Fase 3 · Dominios seed[/bold]")
     for domain in SEED_DOMAINS:
         data["dominios"][domain] = {
@@ -94,9 +95,8 @@ def run():
         }
         console.print(f"  [green]+[/green] {domain}")
 
-    # ─── 4. ViewDNS Reverse NS y MX ─────────────────────────────────────────
     console.rule("[bold]Fase 4 · ViewDNS Reverse NS / MX[/bold]")
-    main_domains = ["abanca.com", "abanca.es", "abanca.pt"]
+    main_domains = ["X.com", "X.es", "X.pt"]
     for domain in main_domains:
         console.print(f"[cyan]→ ViewDNS NS/MX: {domain}[/cyan]")
         ns_data = viewdns.get_reverse_ns(domain)
@@ -122,9 +122,8 @@ def run():
                 }
                 console.print(f"  [green]+[/green] {d} (via ViewDNS)")
 
-    # ─── 5. Amass Intel ──────────────────────────────────────────────────────
     console.rule("[bold]Fase 5 · Amass Intel[/bold]")
-    amass_intel_domains = amass.intel("ABANCA", "abanca.com")
+    amass_intel_domains = amass.intel("X", "X.com")
     for d in amass_intel_domains:
         if d not in data["dominios"]:
             data["dominios"][d] = {
@@ -140,7 +139,6 @@ def run():
             data["dominios"][d]["amass_intel"] = True
         console.print(f"  [green]+[/green] {d} (Amass Intel)")
 
-    # ─── 6. Subdominios: crt.sh ──────────────────────────────────────────────
     console.rule("[bold]Fase 6 · Subdominios via crt.sh[/bold]")
     for domain in track(list(data["dominios"].keys()), description="crt.sh..."):
         subs = crtsh.get_subdomains(domain)
@@ -157,7 +155,6 @@ def run():
 
     console.print(f"  [green]+[/green] {len(data['subdominios'])} subdominios encontrados (crt.sh)")
 
-    # ─── 7. Subdominios: Assetfinder ─────────────────────────────────────────
     console.rule("[bold]Fase 7 · Assetfinder[/bold]")
     for domain in track(list(data["dominios"].keys())[:5], description="Assetfinder..."):
         subs = assetfinder.find(domain)
@@ -176,9 +173,8 @@ def run():
         if subs:
             data["dominios"][domain]["assetfinder"] = True
 
-    # ─── 8. Subdominios: Amass Enum ───────────────────────────────────────────
     console.rule("[bold]Fase 8 · Amass Enum[/bold]")
-    for domain in ["abanca.com", "abanca.es"]:
+    for domain in ["X.com", "X.es"]:
         subs = amass.enum(domain)
         for fqdn in subs:
             if fqdn not in data["subdominios"]:
@@ -195,7 +191,6 @@ def run():
         if subs:
             data["dominios"][domain]["amass_enum"] = True
 
-    # ─── 9. DNS Resolution ───────────────────────────────────────────────────
     console.rule("[bold]Fase 9 · Resolución DNS[/bold]")
     fqdns = list(data["subdominios"].keys())
     resolved = dns_resolver.resolve_all(fqdns)
@@ -206,7 +201,6 @@ def run():
             activos += 1
     console.print(f"  {activos}/{len(fqdns)} subdominios resuelven")
 
-    # ─── 10. Nmap sobre rangos ────────────────────────────────────────────────
     console.rule("[bold]Fase 10 · Nmap ping sweep[/bold]")
     for rango in data["rangos"]:
         console.print(f"[cyan]→ Nmap: {rango['cidr']}[/cyan]")
@@ -214,7 +208,6 @@ def run():
         rango["nmap_activos"] = activos
         console.print(f"  [green]+[/green] {len(activos)} hosts activos")
 
-    # ─── 11. Shodan enrich ───────────────────────────────────────────────────
     console.rule("[bold]Fase 11 · Shodan enrich (api.host)[/bold]")
     all_active_ips = []
     for rango in data["rangos"]:
@@ -235,15 +228,13 @@ def run():
             s["shodan_ports"] = ""
             s["shodan_org"]   = ""
 
-    # ─── 12. Cloud Enum ──────────────────────────────────────────────────────
     console.rule("[bold]Fase 12 · Cloud Enum[/bold]")
-    cloud_results = cloud_enum_mod.scan(["abanca", "ncgbanco", "novacaixagalicia"])
+    cloud_results = cloud_enum_mod.scan(["X", "ncgbanco", "novacaixagalicia"])
     cloud_str = "\n".join(cloud_results) if cloud_results else "Sin resultados"
     for e in data["empresas"]:
-        if "ABANCA Corporación" in e["nombre"]:
+        if "X Corporación" in e["nombre"]:
             e["cloud_enum"] = cloud_str
 
-    # ─── 13. Escribir Excel ───────────────────────────────────────────────────
     console.rule("[bold]Fase 13 · Generando Excel[/bold]")
     final_data = {
         "empresas":   data["empresas"],
@@ -253,7 +244,6 @@ def run():
     }
     excel_writer.write(final_data)
 
-    # ─── Resumen ─────────────────────────────────────────────────────────────
     console.rule("[bold green]Resumen[/bold green]")
     t = Table()
     t.add_column("Hoja")

@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import re
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple

@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import utils
 import ipaddress
 from output.console import info, warning, print_table

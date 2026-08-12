@@ -1,13 +1,14 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import re
 
-# --- Directorios a ignorar al recorrer el proyecto ---
 IGNORED_DIRS = {"node_modules", ".next", ".git"}
 
 # --- Marcadores de router (se buscan como sufijo de ruta, en cualquier profundidad) ---
 APP_ROUTER_MARKER   = "app/api"
 PAGES_ROUTER_MARKER = "pages/api"
 
-# --- Extensiones válidas por tipo de fichero de endpoint ---
 APP_ROUTER_FILE_SUFFIXES   = (".js", ".ts", ".jsx", ".tsx")
 PAGES_ROUTER_FILE_SUFFIXES = (".js", ".ts")
 

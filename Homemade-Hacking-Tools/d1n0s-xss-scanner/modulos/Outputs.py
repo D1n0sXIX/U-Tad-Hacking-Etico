@@ -1,10 +1,11 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 # Modulo que printea resultados de los modulos de forma clara y organizada
 
-# Funcion que solo hace más legible la impresion por terminal
 def separador():
     print("\n" + "="*50 + "\n")
 
-# Funcion que muestra info de DetectorParametrosGet.py
 def mostrar_resultados_parametros_get_URL(parametros):
     if not parametros:
         return

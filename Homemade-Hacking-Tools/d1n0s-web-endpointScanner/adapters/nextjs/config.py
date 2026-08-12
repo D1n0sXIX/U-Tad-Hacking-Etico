@@ -1,3 +1,6 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import re
 
 from core.config import IGNORED_DIRS  # noqa: F401 (re-exportado para los módulos de este adapter)
@@ -6,7 +9,6 @@ from core.config import IGNORED_DIRS  # noqa: F401 (re-exportado para los módul
 APP_ROUTER_MARKER   = "app/api"
 PAGES_ROUTER_MARKER = "pages/api"
 
-# --- Extensiones válidas por tipo de fichero de endpoint ---
 APP_ROUTER_FILE_SUFFIXES   = (".js", ".ts", ".jsx", ".tsx")
 PAGES_ROUTER_FILE_SUFFIXES = (".js", ".ts")
 

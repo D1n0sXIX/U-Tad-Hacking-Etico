@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# nmap_reader_v2.py
-# D1n0 / Alejandro Mamán López-Mingo — INSO3A — 2026
+
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 """
-nmap_reader_v2.py — Enhanced Nmap XML/TXT reader with colour and risk analysis
 Usage: python3 nmap_reader_v2.py <file.xml|file.txt> [...]
        python3 nmap_reader_v2.py --no-color scan.xml
 """

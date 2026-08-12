@@ -1,6 +1,8 @@
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+
 import string
 
-# Funcion auxiliar que rehace la peticion segun el tipo de parametro
 def obtener_respuesta(reflejado, session):
     if reflejado["tipo"] == "GET_URL" or reflejado["tipo"] == "GET_HTML":
         return session.get(reflejado["etiqueta"], params={reflejado["parametro"]: reflejado["token"]})
@@ -8,7 +10,6 @@ def obtener_respuesta(reflejado, session):
         return session.post(reflejado["etiqueta"], data={reflejado["parametro"]: reflejado["token"]})
     return None
 
-# Funcion que determina el contexto donde se refleja el token
 def determinar_contexto(reflejado, session):
     response = obtener_respuesta(reflejado, session)
     if response is None:
@@ -28,13 +29,10 @@ def determinar_contexto(reflejado, session):
         return "atributo"
     else:
         return "html"
-# Funcion principal - analiza el contexto de cada parametro reflejado
+
 def analizar_contexto(parametros_reflejados, session):
-    # Por cada parametro reflejado en el HTML
     for reflejado in parametros_reflejados:
-        # Determinamos el contexto donde se refleja el token
         contexto = determinar_contexto(reflejado, session)
-        # Añadimos el contexto al diccionario del parametro reflejado
         reflejado["contexto"] = contexto
 
         if reflejado["persistente"]:

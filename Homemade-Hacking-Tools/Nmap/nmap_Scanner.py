@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-# nmap_scanner.py
-# D1n0 / Alejandro Mamán López-Mingo - INSO3A - 2024-06
-# Partially made with Claude
-"""
-nmap_scanner.py — Interactive Nmap wrapper
-  - Reads all flags, categories and profiles from nmap_flags.txt
-  - Interactive menu built dynamically from that file
-  - Save / load / delete custom profiles (written back to the .txt)
-  - Choose output format at runtime
-  - Auto-reads results with nmap_reader.py if available
-"""
-# libs
+
+# D1n0 🦖
+# Pre-OSCP | Creado con ayuda de IA
+# For Scriptkiddys...
+
+
 import sys
 import os
 import re
@@ -28,7 +22,6 @@ try:
     HAS_RICH = True
 except ImportError:
     HAS_RICH = False
-# globals
 console   = Console() if HAS_RICH else None
 BASE_DIR  = Path(__file__).parent
 FLAGS_FILE  = BASE_DIR / "nmap_ScannerConf.txt"
@@ -56,11 +49,9 @@ def load_flags_file():
     for raw in FLAGS_FILE.read_text(errors="replace").splitlines():
         line = raw.strip()
 
-        # Skip blank lines and comments
         if not line or line.startswith("#"):
             continue
 
-        # Section header
         if line.startswith("[") and line.endswith("]"):
             section = line[1:-1].strip()
             if section.upper() == "PROFILES":
@@ -72,7 +63,6 @@ def load_flags_file():
                 categories.setdefault(current_cat, [])
             continue
 
-        # Entry line — must contain |
         if "|" not in line:
             continue
 
@@ -392,7 +382,6 @@ def main():
             else:
                 print(f"\nFlags: {' '.join(flags) or '(none)'}")
 
-            # Offer to save as new profile
             if choice == "1" and flags and confirm("Save this flag set as a profile?"):
                 name = ask("Profile name")
                 save_profile(name, flags)

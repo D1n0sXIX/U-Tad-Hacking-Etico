@@ -1,0 +1,7 @@
+# Only the tool itself goes to the repo: real targets (webs.txt) and results never do
+/*
+!/.gitignore
+!/README.md
+!/fuzz-targets.sh
+!/herramientas.conf
+!/webs.example.txt

@@ -31,6 +31,13 @@ Wrapper interactivo para lanzar Nmap sin memorizar todos los flags, más un lect
 formatea los resultados (XML/texto) en tablas con análisis de riesgo básico —
 **Nmap para Dummies**.
 
+### [`d1n0s-fuzz-targets`](d1n0s-fuzz-targets)
+
+Cascada de reconocimiento y fuzzing a ritmo bajo sobre una lista de webs: crt.sh, subfinder,
+gau, Nmap, análisis de los JS del front (rutas `/api`, source maps, Server Actions de Next.js),
+WAF, ffuf, reintento lento de lo que el servidor frenó y gobuster. Panel en tmux con progreso y
+salida en vivo de cada herramienta; qué se lanza se marca con `[X]` en un fichero de configuración.
+
 ---
 
 ## Mapeo de endpoints

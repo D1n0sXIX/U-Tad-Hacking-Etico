@@ -25,7 +25,7 @@ content is split by scenario type (`AD-RedTeaming/` vs `Web/`) whenever it appli
 | [`07-Compromiso-Interno/`](./07-Compromiso-Interno/) | Kerberoasting, ASREPRoasting, Delegation, PrinterBug/PetitPotam |
 | [`08-Despliegue-Persistencia/`](./08-Despliegue-Persistencia/) | Registry, Scheduled Tasks, tickets (Golden/Silver/Diamond) |
 | [`Practicas-y-Examenes/`](./Practicas-y-Examenes/) | Write-ups, class exercises and exam material, organized by Tema |
-| [`Homemade-Hacking-Tools/`](./Homemade-Hacking-Tools/) | Custom tools (recon, attack surface mapping, XSS scanner, Nmap wrapper) |
+| [`Homemade-Hacking-Tools/`](./Homemade-Hacking-Tools/) | Custom tools (recon, attack surface mapping, recon + fuzzing cascade, XSS scanner, Nmap wrapper) |
 
 ## Typical attack chain
 

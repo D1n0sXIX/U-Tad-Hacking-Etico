@@ -1,0 +1,5 @@
+# Copy to webs.txt (ignored by git) and put the authorized targets there, one per line.
+# With or without https://, with or without trailing /. A path gets its own folder.
+https://app.example.com/
+app-dev.example.com
+https://admin.example.com/admin
